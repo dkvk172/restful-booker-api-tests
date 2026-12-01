@@ -118,7 +118,7 @@ python scripts/stats.py --total-endpoints 8   # 生成 reports/stats.md
 - 失败排查：先在本地用同样的 SHA 起服务复跑，再看 run 里哪个 step 变红
 
 > xfail 不影响退出码，因此 19 条已知缺陷用例不会让 CI 变红；缺陷修复后 strict 模式会转为 XPASS 并让 CI 失败，提醒更新用例。
-
+> 
 ## 设计说明
 
 - **为什么分层**：接口路径、请求参数、断言的变化频率不同；`BaseAPI` 改一处，业务层不用动。

@@ -1,11 +1,14 @@
 import pytest
 
+from utils.assertions import assert_schema, expect_status
+
 @pytest.mark.smoke
 @pytest.mark.regression
 @pytest.mark.endpoint("POST /booking")
-def test_create_booking(booking_api,booking_payload):
+def test_create_booking(booking_api, booking_payload):
     resp = booking_api.create(booking_payload)
-    assert resp.status_code == 200
+    expect_status(resp, 200, "创建预订")
+    assert_schema(resp.json(), "booking_created", "创建预订")
     assert resp.json()["booking"]["firstname"] == booking_payload["firstname"]
 
 @pytest.mark.smoke
