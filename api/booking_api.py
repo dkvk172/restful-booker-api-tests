@@ -3,8 +3,10 @@ from api.base_api import BaseAPI
 class BookingAPI(BaseAPI):
     def create(self, payload, token=None):
         return self._request("POST", "/booking", json=payload, token=token)
-    def get(self, booking_id):
-        return self._request("GET", f"/booking/{booking_id}")
+    def get(self, booking_id, accept="application/json"):
+        return self._request(
+            "GET", f"/booking/{booking_id}", headers={"Accept": accept}
+        )
     def list(self, accept="application/json", **filters):
         return self._request(
             "GET",

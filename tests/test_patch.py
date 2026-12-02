@@ -1,5 +1,6 @@
 import pytest
 
+from utils.assertions import expect_status
 from utils.data_loader import get_path, load_cases, parametrize_cases
 
 CASES = load_cases("patch_cases")
@@ -67,7 +68,7 @@ def test_patch_accept_urlencoded_returns_form(booking_api, create_booking, token
         create_booking, {"firstname": "Patched"}, token,
         accept="application/x-www-form-urlencoded",
     )
-    assert resp.status_code == 200
+    expect_status(resp, 200, "更新部分信息")
     assert "firstname=Patched" in resp.text, f"实际 body={resp.text[:120]}"
 
 @pytest.mark.contract
@@ -77,7 +78,7 @@ def test_patch_accept_xml_content_type(booking_api, create_booking, token):
     resp = booking_api.patch(
         create_booking, {"firstname": "Patched"}, token, accept="application/xml"
     )
-    assert resp.status_code == 200
+    expect_status(resp, 200, "更新部分信息")
     assert resp.headers["Content-Type"].startswith("application/xml"), (
         f"实际 Content-Type={resp.headers.get('Content-Type')}"
     )

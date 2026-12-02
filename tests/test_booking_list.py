@@ -2,6 +2,8 @@ import uuid
 
 import pytest
 
+from utils.assertions import expect_status, assert_schema
+
 FUTURE_IN = "2027-05-01"    # 未来日期：seed 的 checkin 只到 now，查这个区间不会混入种子数据
 FUTURE_OUT = "2027-05-10"
 
@@ -17,9 +19,9 @@ def _ids(resp):
 @pytest.mark.endpoint("GET /booking")
 def test_list_returns_id_array(booking_api):
     """无过滤：200 + 数组，每项只有 bookingid；不断言条数（seed 数量是环境配置，不是契约）。"""
-    data = booking_api.list().json()
-    assert isinstance(data, list)
-    assert all(set(item) == {"bookingid"} for item in data)
+    resp = booking_api.list()
+    expect_status(resp, 200, "查询预定列表")
+    data = assert_schema(resp.json(), "booking_list", "查询预定列表")
     ids = [item["bookingid"] for item in data]
     assert len(ids) == len(set(ids)), "bookingid 不应重复"
 

@@ -1,5 +1,6 @@
 import pytest
 from api.auth_api import AuthAPI
+from utils.assertions import expect_status, assert_schema
 
 @pytest.mark.smoke
 @pytest.mark.regression
@@ -12,7 +13,8 @@ def test_login_success(config, token):
 @pytest.mark.endpoint("POST /auth")
 def test_login_wrong_username(config, logger):
     resp = AuthAPI(config, logger).login("wrong","password123")
-    assert resp.status_code == 200
+    expect_status(resp, 200, "登录错误")
+    assert_schema(resp.json(), "auth_error", "登录错误")
     assert "token" not in resp.json()
 
 @pytest.mark.negative
@@ -20,7 +22,8 @@ def test_login_wrong_username(config, logger):
 @pytest.mark.endpoint("POST /auth")
 def test_login_wrong_password(config, logger):
     resp = AuthAPI(config, logger).login("admin", "wrong")
-    assert resp.status_code == 200
+    expect_status(resp, 200, "登录错误")
+    assert_schema(resp.json(), "auth_error", "登录错误")
     assert "token" not in resp.json()
 
 @pytest.mark.negative
@@ -28,7 +31,8 @@ def test_login_wrong_password(config, logger):
 @pytest.mark.endpoint("POST /auth")
 def test_login_with_empty(config, logger):
     resp = AuthAPI(config, logger).login("","")
-    assert resp.status_code == 200
+    expect_status(resp, 200, "登录错误")
+    assert_schema(resp.json(), "auth_error", "登录错误")
     assert "token" not in resp.json()
 
 @pytest.mark.negative

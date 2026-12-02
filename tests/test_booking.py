@@ -16,7 +16,8 @@ def test_create_booking(booking_api, booking_payload):
 @pytest.mark.endpoint("GET /booking/{id}")
 def test_get_booking(booking_api,booking_payload,create_booking):
     resp = booking_api.get(create_booking)
-    assert resp.status_code == 200
+    expect_status(resp, 200, "查询预定")
+    assert_schema(resp.json(), "booking", "查询预定")
     assert resp.json()["lastname"] == booking_payload["lastname"]
 
 @pytest.mark.smoke
@@ -25,7 +26,8 @@ def test_get_booking(booking_api,booking_payload,create_booking):
 def test_update_booking(booking_api,booking_payload,create_booking,token):
     booking_payload["firstname"] = "Updated"
     resp = booking_api.update(create_booking,booking_payload,token)
-    assert resp.status_code == 200
+    expect_status(resp, 200, "查询预定")
+    assert_schema(resp.json(), "booking", "查询预定")
     assert booking_api.get(create_booking).json()["firstname"] == "Updated"
 
 @pytest.mark.negative

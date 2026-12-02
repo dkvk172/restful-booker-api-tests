@@ -4,6 +4,7 @@ from api.booking_api import BookingAPI
 from api.auth_api import AuthAPI
 from utils.config_loader import load_config
 from utils.logger import get_logger
+from utils.assertions import expect_status, assert_schema
 
 
 @pytest.fixture(scope="session", autouse=True)
@@ -54,7 +55,8 @@ def logger():
 @pytest.fixture(scope="session")
 def token(config, logger):
     resp = AuthAPI(config,logger).login(config['auth']['username'], config['auth']['password'])
-    assert resp.status_code == 200
+    expect_status(resp, 200, "成功登录")
+    assert_schema(resp.json(), "auth_token", "成功登录")
     return resp.json()['token']
 
 @pytest.fixture
