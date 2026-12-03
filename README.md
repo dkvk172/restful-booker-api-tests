@@ -2,7 +2,7 @@
 
 [![api-tests](https://github.com/dkvk172/restful-booker-api-tests/actions/workflows/api-tests.yml/badge.svg)](https://github.com/dkvk172/restful-booker-api-tests/actions/workflows/api-tests.yml)
 
-基于 **pytest + requests** 的接口自动化测试框架，对 [restful-booker](https://github.com/mwinteringham/restful-booker) 的 8 个接口做功能、异常、鉴权、内容协商与缺陷验证。当前 **56 条用例 / 8 个端点**，其中 **21 条 `strict xfail`** 用于固化 15 个服务端已知缺陷；GitHub Actions 每次 push 自动拉起被测服务并运行全部用例。
+基于 **pytest + requests** 的接口自动化测试框架，对 [restful-booker](https://github.com/mwinteringham/restful-booker) 的 8 个接口做功能、异常、鉴权、内容协商与缺陷验证。当前 **60 条用例 / 8 个端点**，其中 **23 条 `strict xfail`** 用于固化 15 个服务端已知缺陷；GitHub Actions 每次 push 自动拉起被测服务并运行全部用例。
 
 详细的用例设计见 [`docs/test-matrix.md`](docs/test-matrix.md)（78 行用例矩阵、缺陷台账 DEF-001~015）。
 
@@ -70,7 +70,7 @@ pip install -r requirements.txt
 pytest
 ```
 
-预期结果：`35 passed, 21 xfailed`；HTML 报告生成在 `reports/report.html`。
+预期结果：`37 passed, 23 xfailed`；HTML 报告生成在 `reports/report.html`。
 
 常用命令：
 
@@ -89,13 +89,13 @@ python scripts/stats.py --total-endpoints 8   # 生成 reports/stats.md
 | 认证     | `POST /auth`          | 正确凭据、错误用户名、错误密码、空值                                | 4      | 0          |
 | 预订列表 | `GET /booking`        | 无过滤、firstname/lastname/日期过滤、组合、边界、非法参数、Accept   | 14     | 3          |
 | 预订详情 | `GET /booking/:id`    | 正确获取                                                            | 10     | 2          |
-| 创建     | `POST /booking`       | 最小必填、6 个必填字段缺失、类型/日期/字符串边界、trim              | 12     | 9          |
+| 创建     | `POST /booking`       | 最小必填、6 个必填字段缺失、类型/日期/字符串边界、trim              | 16     | 11         |
 | 更新     | `PUT /booking/:id`    | 全量更新、无 token 403、checkin 晚于 checkout                       | 3      | 1          |
 | 部分更新 | `PATCH /booking/:id`  | 多字段/单字段、类型错误、无 token、不存在 id、Accept 四态、落库校验 | 10     | 6          |
 | 删除     | `DELETE /booking/:id` | 删除成功、无 token 403                                              | 2      | 0          |
-| **合计** | 8 个端点              | 正向 / 逆向 / 边界 / 权限 / 契约                                    | **56** | **21**     |
+| **合计** | 8 个端点              | 正向 / 逆向 / 边界 / 权限 / 契约                                    | **60** | **23**     |
 
-> `pytest -q` 的 `35 passed` 来自正向与已确认行为；21 条 xfailed 全部对应真实缺陷，不是“跑不过就 xfail”。
+> `pytest -q` 的 `37 passed` 来自正向与已确认行为；23 条 xfailed 全部对应真实缺陷，不是“跑不过就 xfail”。
 
 ## 已知缺陷（节选）
 
@@ -117,7 +117,7 @@ python scripts/stats.py --total-endpoints 8   # 生成 reports/stats.md
 - 证据：Actions 日志出现 `restful-booker up @ 0046115…`；Artifacts 下载 `report`（`report.html`）
 - 失败排查：先在本地用同样的 SHA 起服务复跑，再看 run 里哪个 step 变红
 
-> xfail 不影响退出码，因此 19 条已知缺陷用例不会让 CI 变红；缺陷修复后 strict 模式会转为 XPASS 并让 CI 失败，提醒更新用例。
+> xfail 不影响退出码，因此 23 条已知缺陷用例不会让 CI 变红；缺陷修复后 strict 模式会转为 XPASS 并让 CI 失败，提醒更新用例。
 > 
 ## 设计说明
 
@@ -129,10 +129,10 @@ python scripts/stats.py --total-endpoints 8   # 生成 reports/stats.md
 
 ## Roadmap
 
-- [x] 用例矩阵 + 参数化数据层（78 行 / 56 条）
-- [x] 缺陷 strict xfail 固化（15 个缺陷 / 21 条用例）
+- [x] 用例矩阵 + 参数化数据层（78 行 / 60 条）
+- [x] 缺陷 strict xfail 固化（23 个缺陷 / 21 条用例）
 - [x] 统计脚本 `scripts/stats.py`（按端点 / marker）
-- [ ] 用例矩阵 60+（当前 56，差 4：详情 6、POST 8、PUT 6、DELETE 2、auth 2）
+- [x] 用例矩阵 60+
 - [x] JSON Schema 响应结构校验（T12）
 - [x] 统一断言 helper `expect_status / expect_keys / expect_schema`（T13）
 - [ ] 数据工厂（faker）与清理注册表（T20/T21）
