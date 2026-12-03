@@ -1,0 +1,11 @@
+<booking>
+  <firstname>Jim</firstname>
+  <lastname>Brown</lastname>
+  <totalprice>111</totalprice>
+  <depositpaid>true</depositpaid>
+  <bookingdates>
+    <checkin>2026-01-01</checkin>
+    <checkout>2026-01-05</checkout>
+  </bookingdates>
+  <additionalneeds>Breakfast</additionalneeds>
+</booking>

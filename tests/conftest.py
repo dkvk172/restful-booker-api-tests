@@ -6,6 +6,10 @@ from utils.config_loader import load_config
 from utils.logger import get_logger
 from utils.assertions import expect_status, assert_schema
 
+@pytest.fixture
+def xml_booking_payload():
+    path = pathlib.Path(__file__).parent.parent/"data"/"booking.xml"
+    return path.read_text(encoding="utf-8")
 
 @pytest.fixture(scope="session", autouse=True)
 def service_ready(config):

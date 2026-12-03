@@ -1,6 +1,6 @@
 import pytest
 
-from utils.assertions import assert_schema, expect_status
+from utils.assertions import assert_schema, expect_status, expect_schema
 
 @pytest.mark.smoke
 @pytest.mark.regression
@@ -54,6 +54,31 @@ def test_delete_booking(booking_api,create_booking,token):
 def test_delete_booking_no_auth(booking_api,create_booking):
     resp = booking_api.delete(create_booking)
     assert resp.status_code == 403
+
+@pytest.mark.contract
+@pytest.mark.regression
+@pytest.mark.endpoint("POST /booking")
+def test_create_booking_text_xml(booking_api, token, xml_booking_payload, request):
+    resp = booking_api.create(body=xml_booking_payload, content_type="text/xml")
+    expect_status(resp, 200, "text/xml 创建预订")
+
+    data = resp.json()
+    # 先注册清理，再断言：断言失败也不会留下脏数据
+    request.addfinalizer(lambda: booking_api.delete(data["bookingid"], token))
+
+    expect_schema(data, "booking_created", "text/xml 创建预订")
+    assert data["booking"]["firstname"] == "Jim"
+    # XML 里是字符串 "111"/"true"，服务端应转成 int/bool——这正是要验的
+    assert data["booking"]["totalprice"] == 111
+    assert data["booking"]["depositpaid"] is True
+
+@pytest.mark.negative
+@pytest.mark.regression
+@pytest.mark.endpoint("POST /booking")
+def test_create_booking_malformed_json(booking_api):
+    resp = booking_api.create(body='{"firstname": "Jim",', content_type="application/json")
+    expect_status(resp, 400, "非法 JSON 创建预订")
+    assert "bookingid" not in resp.text
 
 @pytest.mark.regression
 @pytest.mark.endpoint("POST /booking")

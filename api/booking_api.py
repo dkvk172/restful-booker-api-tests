@@ -1,8 +1,13 @@
 from api.base_api import BaseAPI
 
 class BookingAPI(BaseAPI):
-    def create(self, payload, token=None):
-        return self._request("POST", "/booking", json=payload, token=token)
+    def create(self, payload=None, token=None, accept="application/json", * , body=None, content_type=None):
+        headers = {"Accept": accept}
+        if content_type:
+            headers["Content-Type"] = content_type
+        if body is not None:
+            return self._request("POST", "/booking", data=body, token=token, headers=headers)
+        return self._request("POST", "/booking", json=payload, token=token, headers=headers)
     def get(self, booking_id, accept="application/json"):
         return self._request(
             "GET", f"/booking/{booking_id}", headers={"Accept": accept}

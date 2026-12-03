@@ -50,6 +50,14 @@ cases:
     xfail: true
     reason: "parseInt 静默转换，实测 200/111 DEF-010"
 
+  - id: TC-BOOK-POST-018
+    title: depositpaid 传字符串 "false" 被静默转成 true
+    set:
+      depositpaid: "false"
+    expected: { status: 400 }
+    xfail: true
+    reason: "Boolean('false')===true，实测 200 且 depositpaid=true，DEF-010"
+
   - id: TC-BOOK-POST-021
     title: totalprice 非数字
     set:
@@ -65,3 +73,11 @@ cases:
     expected: {status: 200}
     expected_body:
       booking.firstname: Jim
+
+  - id: TC-BOOK-POST-022
+    title: firstname 空串通过校验并落库
+    set:
+      firstname: ""
+    expected: { status: 400 }
+    xfail: true
+    reason: "validate.js presence 不拦空串，实测 200 且存 ''；缺非空校验，DEF-016"

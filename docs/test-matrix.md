@@ -80,17 +80,17 @@
 | TC-BOOK-POST-009   | POST /booking       | 边界 | checkin 晚于 checkout                  | checkin=2026-11-11 checkout=2026-03-01                         | 400                                 | P1     | 🔍       |                                                                   | 预计实测200 → DEF                                             |
 | TC-BOOK-POST-010   | POST /booking       | 契约 | 额外字段                               | 合法 body + extra=x                                            | 200 + 响应体不含 extra 字段         | P1     | ⬜       |                                                                   |                                                               |
 | TC-BOOK-POST-011   | POST /booking       | 权限 | 无token创建预定                        | data/booking.yaml                                              | 200 + bookingid                     | P1     | ✅       | tests/test_auth.py::test_login_no_need_auth                       |                                                               |
-| TC-BOOK-POST-012   | POST /booking       | 正向 | 正常创建text/xml                       | 表单body，Content-Type: text/xml                               | 200 + bookingid                     | P1     | ⬜       |                                                                   |                                                               |
+| TC-BOOK-POST-012   | POST /booking       | 正向 | 正常创建text/xml                       | 表单body，Content-Type: text/xml                               | 200 + bookingid                     | P1     | ✅       | tests/test_booking.py::test_create_booking_text_xml               | 仅精确匹配 text/xml                                           |
 | TC-BOOK-POST-013   | POST /booking       | 边界 | application/xml 不拆包                 | Content-Type: application/xml                                  | 待实测（预计 500，未走拆包分支）    | P2     | 🔍       |                                                                   |                                                               |
-| TC-BOOK-POST-014   | POST /booking       | 逆向 | 非法JSONbody                           | Content-Type: application/json + body {bad                     | 400                                 | P1     | ⬜       |                                                                   |                                                               |
+| TC-BOOK-POST-014   | POST /booking       | 逆向 | 非法JSONbody                           | Content-Type: application/json + body {bad                     | 400                                 | P1     | ✅       | tests/test_booking.py::test_create_booking_malformed_jso          |                                                               |
 | TC-BOOK-POST-015   | POST /booking       | 契约 | Accept                                 | Accept: application/xml                                        | 200 + created-booking XML           | P1     | ⬜       |                                                                   |                                                               |
 | TC-BOOK-POST-016   | POST /booking       | 契约 | 非法Accept                             | Accept: text/plain                                             | 418                                 | P1     | ⬜       |                                                                   |                                                               |
 | TC-BOOK-POST-017   | POST /booking       | 边界 | totalprice 字符串被静默转换            | totalprice: "111abc"                                           | 400                                 | P1     | 🐞 xfail | tests/test_booking_negative.py                                    | 实测 200 + 111 → DEF-010                                      |
-| TC-BOOK-POST-018   | POST /booking       | 边界 | depositpaid 字符串转布尔               | depositpaid: "false"                                           | 400                                 | P1     | ⬜       |                                                                   | 实测200 + true → DEF                                          |
+| TC-BOOK-POST-018   | POST /booking       | 边界 | depositpaid 字符串转布尔               | depositpaid: "false"                                           | 400                                 | P1     | 🐞 xfail | tests/test_booking_negative.py                                    | 实测200 + true → DEF                                          |
 | TC-BOOK-POST-019   | POST /booking       | 正向 | application/x-www-form-urlencoded 创建 | 表单 body                                                      | 200 + bookingid                     | P2     | ⬜       |                                                                   |                                                               |
 | TC-BOOK-POST-020   | POST /booking       | 边界 | firstname 前后空格被 trim              | " Jim "                                                        | 200 + 响应 "Jim"                    | P2     | ✅       | tests/test_booking_negative.py                                    |                                                               |
 | TC-BOOK-POST-021   | POST /booking       | 边界 | totalprice 非数字 "abc"                | "abc"                                                          | 400                                 | P1     | 🐞 xfail | tests/test_booking_negative.py                                    | 实测 200/null DEF-010                                         |
-| TC-BOOK-POST-022   | POST /booking       | 逆向 | firstname 空串                         | ""                                                             | 500（应然 400）                     | P1     | ⬜       |                                                                   |                                                               |
+| TC-BOOK-POST-022   | POST /booking       | 逆向 | firstname 空串                         | ""                                                             | 500（应然 400）                     | P1     | 🐞 xfail | tests/test_booking_negative.py                                    |                                                               |
 | TC-BOOK-PUT-001    | PUT /booking/:id    | 正向 | 更新信息                               | data/booking.yaml + 改firstname=Updated                        | 200 + firstname                     | P0     | ✅       | tests/test_booking.py::test_update_booking                        |                                                               |
 | TC-BOOK-PUT-002    | PUT /booking/:id    | 逆向 | 缺字段                                 | 只传 firstname（缺其余 5 个必填）                              | 400                                 | P1     | ⬜       |                                                                   |                                                               |
 | TC-BOOK-PUT-003    | PUT /booking/:id    | 权限 | 无 token 更新                          | 无 Cookie                                                      | 403                                 | P0     | ✅       | tests/test_booking.py::test_update_booking_no_auth                |                                                               |
@@ -128,35 +128,36 @@
 | GET /ping           | 1  | 0  | 0  | 0 | 0  | 1     | 1        | 0          |
 | POST /auth          | 1  | 3  | 0  | 0 | 2  | 6     | 4        | 0          |
 | GET /booking        | 7  | 2  | 2  | 0 | 3  | 14    | 14       | 3          |
-| GET /booking/:id    | 1  | 2  | 2  | 0 | 3  | 8     | 1        | 0          |
-| POST /booking       | 3  | 8  | 7  | 1 | 3  | 22    | 12       | 9          |
+| GET /booking/:id    | 1  | 2  | 2  | 0 | 3  | 8     | 10       | 2          |
+| POST /booking       | 3  | 8  | 7  | 1 | 3  | 22    | 16       | 11         |
 | PUT /booking/:id    | 2  | 2  | 1  | 5 | 1  | 11    | 3        | 1          |
 | PATCH /booking/:id  | 2  | 2  | 2  | 1 | 4  | 11    | 10       | 6          |
 | DELETE /booking/:id | 1  | 1  | 1  | 1 | 0  | 4     | 2        | 0          |
 | 全链路              | 1  | 0  | 0  | 0 | 0  | 1     | 0        | 0          |
-| 合计                | 19 | 20 | 15 | 8 | 16 | 78    | 47       | 19         |
+| 合计                | 19 | 20 | 15 | 8 | 16 | 78    | 60       | 23         |
 
 **解读**：8/8 端点都有用例，但「覆盖」不等于「覆盖够」——详情端点 1/8、PUT 3/11、DELETE 2/4 是下一轮重点；LIST 与 PATCH 已按矩阵 1:1 落地。
 
 ## 5. 缺陷台账
 
-| 缺陷    | 对应用例                                      | 现象                              | 期望         | 实际           | 定性 | 状态 |
-|---------|-----------------------------------------------|-----------------------------------|--------------|----------------|------|------|
-| DEF-001 | POST-002~007                                  | POST 缺必填返回 500               | 400          | 500            |      |      |
-| DEF-002 | POST-008 / POST-022 / PUT-008                 | 非法日期、空串被接受或 500	        | 400          | 200 / 500      |      |      |
-| DEF-003 | POST-009 / PUT-008                            | checkin 晚于 checkout 被接受      | 400          | 200            |      |      |
-| DEF-004 | PUT-007 / PATCH-003 / DELETE-002 / DELETE-004 | 不存在资源返回 405                | 404          | 405            |      |      |
-| DEF-005 | PATCH-002                                     | PATCH 无校验，类型错误仍写入      | 400          | 200            |      |      |
-| DEF-006 | PATCH-007                                     | 非法 Accept 返回 500              | 406/418      | 500            |      |      |
-| DEF-007 | LIST-008                                      | 过滤非法日期返回 500              | 400          | 500            |      |      |
-| DEF-008 | LIST-011                                      | checkin 相等日期不返回（文档 >=） | 包含         | 不包含         |      |      |
-| DEF-009 | LIST-010                                      | 列表忽略 Accept（详情支持 XML）   | 一致         | JSON           |      |      |
-| DEF-010 | POST-017 / POST-018 / POST-021                | 字符串被静默转换                  | 400          | 200            |      |      |
-| DEF-011 | PATCH-008                                     | 嵌套部分更新丢 checkout           | 保留         | 丢失/0NaN      |      |      |
-| DEF-012 | 全局                                          | 错误体只有纯文本状态消息          | 结构化错误码 | Bad Request 等 |      |      |
-| DEF-013 | PATCH-011                                     | 非法 Accept 时先写库后渲染，500 但数据已变 | 协商/校验在写入前，406 且数据不变 | 500 且 firstname 被改 |      |      |
-| DEF-014 | PATCH-010                                     | Accept: urlencoded 返回 200 + 错误字符串 | 200 + key=value 表单串 | 200 + `formurlencoded is not a function` |      |      |
-| DEF-015 | PATCH-005                                     | XML 响应 Content-Type 为 text/html | application/xml | text/html |      |      |
+| 缺陷    | 对应用例                                      | 现象                                       | 期望                              | 实际                                     | 定性 | 状态 |
+|---------|-----------------------------------------------|--------------------------------------------|-----------------------------------|------------------------------------------|------|------|
+| DEF-001 | POST-002~007                                  | POST 缺必填返回 500                        | 400                               | 500                                      |      |      |
+| DEF-002 | POST-008 / POST-022 / PUT-008                 | 非法日期、空串被接受或 500	                 | 400                               | 200 / 500                                |      |      |
+| DEF-003 | POST-009 / PUT-008                            | checkin 晚于 checkout 被接受               | 400                               | 200                                      |      |      |
+| DEF-004 | PUT-007 / PATCH-003 / DELETE-002 / DELETE-004 | 不存在资源返回 405                         | 404                               | 405                                      |      |      |
+| DEF-005 | PATCH-002                                     | PATCH 无校验，类型错误仍写入               | 400                               | 200                                      |      |      |
+| DEF-006 | PATCH-007                                     | 非法 Accept 返回 500                       | 406/418                           | 500                                      |      |      |
+| DEF-007 | LIST-008                                      | 过滤非法日期返回 500                       | 400                               | 500                                      |      |      |
+| DEF-008 | LIST-011                                      | checkin 相等日期不返回（文档 >=）          | 包含                              | 不包含                                   |      |      |
+| DEF-009 | LIST-010                                      | 列表忽略 Accept（详情支持 XML）            | 一致                              | JSON                                     |      |      |
+| DEF-010 | POST-017 / POST-018 / POST-021                | 字符串被静默转换                           | 400                               | 200                                      |      |      |
+| DEF-011 | PATCH-008                                     | 嵌套部分更新丢 checkout                    | 保留                              | 丢失/0NaN                                |      |      |
+| DEF-012 | 全局                                          | 错误体只有纯文本状态消息                   | 结构化错误码                      | Bad Request 等                           |      |      |
+| DEF-013 | PATCH-011                                     | 非法 Accept 时先写库后渲染，500 但数据已变 | 协商/校验在写入前，406 且数据不变 | 500 且 firstname 被改                    |      |      |
+| DEF-014 | PATCH-010                                     | Accept: urlencoded 返回 200 + 错误字符串   | 200 + key=value 表单串            | 200 + `formurlencoded is not a function` |      |      |
+| DEF-015 | PATCH-005                                     | XML 响应 Content-Type 为 text/html         | application/xml                   | text/html                                |      |      |
+| DEF-016 | POST-022                                      | firstname 空串通过 presence 校验并落库     | 400（必填非空）                   | 200 + ""                                 |      |      |                                    |                 |           |      |      |
 
 ## 6. 缺口清单（⬜ / 🔍 行，共 31 行）
 
