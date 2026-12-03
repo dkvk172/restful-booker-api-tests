@@ -140,24 +140,24 @@
 
 ## 5. 缺陷台账
 
-| 缺陷    | 对应用例                                      | 现象                                       | 期望                              | 实际                                     | 定性 | 状态 |
-|---------|-----------------------------------------------|--------------------------------------------|-----------------------------------|------------------------------------------|------|------|
-| DEF-001 | POST-002~007                                  | POST 缺必填返回 500                        | 400                               | 500                                      |      |      |
-| DEF-002 | POST-008 / POST-022 / PUT-008                 | 非法日期、空串被接受或 500	                 | 400                               | 200 / 500                                |      |      |
-| DEF-003 | POST-009 / PUT-008                            | checkin 晚于 checkout 被接受               | 400                               | 200                                      |      |      |
-| DEF-004 | PUT-007 / PATCH-003 / DELETE-002 / DELETE-004 | 不存在资源返回 405                         | 404                               | 405                                      |      |      |
-| DEF-005 | PATCH-002                                     | PATCH 无校验，类型错误仍写入               | 400                               | 200                                      |      |      |
-| DEF-006 | PATCH-007                                     | 非法 Accept 返回 500                       | 406/418                           | 500                                      |      |      |
-| DEF-007 | LIST-008                                      | 过滤非法日期返回 500                       | 400                               | 500                                      |      |      |
-| DEF-008 | LIST-011                                      | checkin 相等日期不返回（文档 >=）          | 包含                              | 不包含                                   |      |      |
-| DEF-009 | LIST-010                                      | 列表忽略 Accept（详情支持 XML）            | 一致                              | JSON                                     |      |      |
-| DEF-010 | POST-017 / POST-018 / POST-021                | 字符串被静默转换                           | 400                               | 200                                      |      |      |
-| DEF-011 | PATCH-008                                     | 嵌套部分更新丢 checkout                    | 保留                              | 丢失/0NaN                                |      |      |
-| DEF-012 | 全局                                          | 错误体只有纯文本状态消息                   | 结构化错误码                      | Bad Request 等                           |      |      |
-| DEF-013 | PATCH-011                                     | 非法 Accept 时先写库后渲染，500 但数据已变 | 协商/校验在写入前，406 且数据不变 | 500 且 firstname 被改                    |      |      |
-| DEF-014 | PATCH-010                                     | Accept: urlencoded 返回 200 + 错误字符串   | 200 + key=value 表单串            | 200 + `formurlencoded is not a function` |      |      |
-| DEF-015 | PATCH-005                                     | XML 响应 Content-Type 为 text/html         | application/xml                   | text/html                                |      |      |
-| DEF-016 | POST-022                                      | firstname 空串通过 presence 校验并落库     | 400（必填非空）                   | 200 + ""                                 |      |      |                                    |                 |           |      |      |
+| 缺陷    | 对应用例                                      | 现象                                       | 期望                              | 实际                                     | 定性                                                               | 状态 |
+|---------|-----------------------------------------------|--------------------------------------------|-----------------------------------|------------------------------------------|--------------------------------------------------------------------|------|
+| DEF-001 | POST-002~007                                  | POST 缺必填返回 500                        | 400                               | 500                                      | [#1](https://github.com/dkvk172/restful-booker-api-tests/issues/1) |      |
+| DEF-002 | POST-008 / POST-022 / PUT-008                 | 非法日期、空串被接受或 500	                 | 400                               | 200 / 500                                |                                                                    |      |
+| DEF-003 | POST-009 / PUT-008                            | checkin 晚于 checkout 被接受               | 400                               | 200                                      |                                                                    |      |
+| DEF-004 | PUT-007 / PATCH-003 / DELETE-002 / DELETE-004 | 不存在资源返回 405                         | 404                               | 405                                      |                                                                    |      |
+| DEF-005 | PATCH-002                                     | PATCH 无校验，类型错误仍写入               | 400                               | 200                                      |                                                                    |      |
+| DEF-006 | PATCH-007                                     | 非法 Accept 返回 500                       | 406/418                           | 500                                      |                                                                    |      |
+| DEF-007 | LIST-008                                      | 过滤非法日期返回 500                       | 400                               | 500                                      |                                                                    |      |
+| DEF-008 | LIST-011                                      | checkin 相等日期不返回（文档 >=）          | 包含                              | 不包含                                   |                                                                    |      |
+| DEF-009 | LIST-010                                      | 列表忽略 Accept（详情支持 XML）            | 一致                              | JSON                                     |                                                                    |      |
+| DEF-010 | POST-017 / POST-018 / POST-021                | 字符串被静默转换                           | 400                               | 200                                      | [#2](https://github.com/dkvk172/restful-booker-api-tests/issues/2) |      |
+| DEF-011 | PATCH-008                                     | 嵌套部分更新丢 checkout                    | 保留                              | 丢失/0NaN                                |                                                                    |      |
+| DEF-012 | 全局                                          | 错误体只有纯文本状态消息                   | 结构化错误码                      | Bad Request 等                           |                                                                    |      |
+| DEF-013 | PATCH-011                                     | 非法 Accept 时先写库后渲染，500 但数据已变 | 协商/校验在写入前，406 且数据不变 | 500 且 firstname 被改                    | [#3](https://github.com/dkvk172/restful-booker-api-tests/issues/3) |      |
+| DEF-014 | PATCH-010                                     | Accept: urlencoded 返回 200 + 错误字符串   | 200 + key=value 表单串            | 200 + `formurlencoded is not a function` |                                                                    |      |
+| DEF-015 | PATCH-005                                     | XML 响应 Content-Type 为 text/html         | application/xml                   | text/html                                |                                                                    |      |
+| DEF-016 | POST-022                                      | firstname 空串通过 presence 校验并落库     | 400（必填非空）                   | 200 + ""                                 | [#4](https://github.com/dkvk172/restful-booker-api-tests/issues/4) |      |                                    |                 |           |      |      |
 
 ## 6. 缺口清单（⬜ / 🔍 行，共 31 行）
 

@@ -82,7 +82,7 @@ def test_create_booking_malformed_json(booking_api):
 
 @pytest.mark.regression
 @pytest.mark.endpoint("POST /booking")
-@pytest.mark.xfail(strict=True,reason="非法日期，应返回400，实际返回200")
+@pytest.mark.xfail(strict=True,reason="非法日期，应返回400，实际返回200 DEF-002")
 def test_create_booking_with_invalid_date(booking_api,booking_payload):
     booking_payload["bookingdates"]["checkin"]="2025-13-41"
     resp = booking_api.create(booking_payload)
@@ -90,7 +90,7 @@ def test_create_booking_with_invalid_date(booking_api,booking_payload):
 
 @pytest.mark.regression
 @pytest.mark.endpoint("PUT /booking/{id}")
-@pytest.mark.xfail(strict=True, reason="checkin晚于checkout，应返回400，实际返回200")
+@pytest.mark.xfail(strict=True, reason="checkin晚于checkout，应返回400，实际返回200 DEF-003")
 def test_update_booking_with_invalid_checkin(booking_api, booking_payload, create_booking, token):
     booking_payload["bookingdates"]["checkin"]="2026-03-01"
     resp = booking_api.update(create_booking,booking_payload,token)
