@@ -2,7 +2,7 @@
 
 [![api-tests](https://github.com/dkvk172/restful-booker-api-tests/actions/workflows/api-tests.yml/badge.svg)](https://github.com/dkvk172/restful-booker-api-tests/actions/workflows/api-tests.yml)
 
-基于 **pytest + requests** 的接口自动化测试框架，对 [restful-booker](https://github.com/mwinteringham/restful-booker) 的 8 个接口做功能、异常、鉴权、内容协商与缺陷验证。当前 **60 条用例 / 8 个端点**，其中 **23 条 `strict xfail`** 用于固化 15 个服务端已知缺陷；GitHub Actions 每次 push 自动拉起被测服务并运行全部用例。
+基于 **pytest + requests** 的接口自动化测试框架，对 [restful-booker](https://github.com/mwinteringham/restful-booker) 的 8 个接口做功能、异常、鉴权、内容协商与缺陷验证。当前 **60 条接口用例 + 36条单元测试（共96条）/ 8 个端点**，其中 **23 条 `strict xfail`** 用于固化 15 个服务端已知缺陷；GitHub Actions 每次 push 自动拉起被测服务并运行全部用例。
 
 详细的用例设计见 [`docs/test-matrix.md`](docs/test-matrix.md)（78 行用例矩阵、缺陷台账 DEF-001~015）。
 
@@ -29,7 +29,7 @@
 
 Python 3.12+ · pytest · requests · PyYAML · pytest-html · GitHub Actions · Node 22（被测服务）
 
-> `requirements.txt` 里的 `jsonschema` / `allure-pytest` / `pytest-xdist` / `faker` 已安装，供 W3 的 schema、报告、并行、数据工厂使用（见 Roadmap），当前版本尚未接入。
+> `requirements.txt` 里的 `jsonschema` / `allure-pytest` / `pytest-xdist` / `faker` 已安装，供 W3 的 schema、报告、并行、数据工厂使用，已接入schema校验、Allure、并行、数据工厂。
 
 ## 目录结构
 
@@ -70,7 +70,7 @@ pip install -r requirements.txt
 pytest
 ```
 
-预期结果：`37 passed, 23 xfailed`；HTML 报告生成在 `reports/report.html`。
+预期结果：`73 passed, 23 xfailed`；HTML 报告生成在 `reports/report.html`。
 
 常用命令：
 
@@ -147,7 +147,7 @@ $env:BOOKER_BASE_URL="http://127.0.0.1:3001"; pytest -q --env=staging
 
 ## Roadmap
 
-- [x] 用例矩阵 + 参数化数据层（78 行 / 60 条）
+- [x] 用例矩阵 + 参数化数据层
 - [x] 缺陷 strict xfail 固化（23 个缺陷 / 21 条用例）
 - [x] 统计脚本 `scripts/stats.py`（按端点 / marker）
 - [x] 用例矩阵 60+
@@ -155,15 +155,20 @@ $env:BOOKER_BASE_URL="http://127.0.0.1:3001"; pytest -q --env=staging
 - [x] 统一断言 helper `expect_status / expect_keys / expect_schema`（T13）
 - [x] 数据工厂（faker）与清理注册表（T20/T21）
 - [x] 多环境切换（`--env`）与敏感信息环境变量化（T22）
-- [ ] Allure 报告 + `pytest-xdist` 并行（T24/T25）
+- [x] Allure 报告 + `pytest-xdist` 并行（T24/T25）
 - [ ] GitHub Issues 缺陷单与矩阵 Issue 列（T19）
 
 ## 已知限制
 
 - 契约测试目前只覆盖状态码 / Content-Type / 列表项结构，未做响应体 JSON Schema 校验
 - 详情端点（`GET /booking/:id`）与 PUT/DELETE 的权限矩阵尚未补齐，端点覆盖 8/8 但深度不均
-- 尚未接入 Allure 与并行执行
 - 被测服务为第三方练习项目，缺陷只能以 xfail 固化，不能直接修复
+
+## 报告与质量门禁
+pytest -q --alluredir=reports/allure-raw --clean-alluredir
+allure generate reports/allure-raw -o reports/allure --clean
+
+ruff check . && ruff format --check . && mypy
 
 ## 致谢
 
