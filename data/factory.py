@@ -11,6 +11,7 @@
     payload = build_booking(bookingdates={"checkin": "2027-01-01"})  # 深合并
     payload = build_booking(validate=False, totalprice="abc")        # 故意造脏数据
 """
+
 from __future__ import annotations
 
 import datetime as dt
@@ -18,6 +19,7 @@ import uuid
 from typing import Any
 
 from faker import Faker
+
 from utils.merge import deep_merge
 
 _fake = Faker()  # 模块级单例：Faker() 构造有开销，不要每个用例 new 一个

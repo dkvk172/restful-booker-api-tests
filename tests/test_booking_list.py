@@ -2,9 +2,9 @@ import uuid
 
 import pytest
 
-from utils.assertions import expect_status, assert_schema
+from utils.assertions import assert_schema, expect_status
 
-FUTURE_IN = "2027-05-01"    # 未来日期：seed 的 checkin 只到 now，查这个区间不会混入种子数据
+FUTURE_IN = "2027-05-01"  # 未来日期：seed 的 checkin 只到 now，查这个区间不会混入种子数据
 FUTURE_OUT = "2027-05-10"
 
 
@@ -36,9 +36,10 @@ def test_list_item_contract(booking_api):
         assert list(item.keys()) == ["bookingid"]
         assert isinstance(item["bookingid"], int)
 
+
 @pytest.mark.endpoint("GET /booking")
 def test_list_filter_by_firstname(booking_api, make_booking):
-    a = make_booking(lastname=f"L{uuid.uuid4().hex[:8]}")            # 显式唯一，避免与seed重名
+    a = make_booking(lastname=f"L{uuid.uuid4().hex[:8]}")  # 显式唯一，避免与seed重名
     ids = _ids(booking_api.list(firstname=a["payload"]["firstname"]))
     assert ids == [a["id"]], f"唯一 firstname 应只命中自己，实际 {ids}"
 
@@ -108,7 +109,11 @@ def test_list_checkout_equal_boundary(booking_api, make_booking):
     ids = _ids(booking_api.list(checkout=FUTURE_OUT))
     assert a["id"] in ids
 
-@pytest.mark.xfail(strict=True, reason="非法日期实测 500，应然 400；new Date('abc').toISOString() 抛 RangeError 未被捕获，DEF-007")
+
+@pytest.mark.xfail(
+    strict=True,
+    reason="非法日期实测 500，应然 400；new Date('abc').toISOString() 抛 RangeError 未被捕获，DEF-007",
+)
 @pytest.mark.endpoint("GET /booking")
 def test_list_invalid_checkin(booking_api):
     resp = booking_api.list(checkin="abc")
@@ -123,7 +128,9 @@ def test_list_ignores_unknown_params(booking_api, make_booking):
     assert a["id"] in ids, "totalprice 不是合法过滤参数，应被忽略而不是过滤掉数据"
 
 
-@pytest.mark.xfail(strict=True, reason="列表接口忽略 Accept，恒返回 JSON；应如详情接口返回 XML，DEF-009")
+@pytest.mark.xfail(
+    strict=True, reason="列表接口忽略 Accept，恒返回 JSON；应如详情接口返回 XML，DEF-009"
+)
 @pytest.mark.endpoint("GET /booking")
 def test_list_accept_xml(booking_api):
     resp = booking_api.list(accept="application/xml")

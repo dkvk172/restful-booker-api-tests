@@ -1,4 +1,5 @@
 """失败信息测试：不连服务，验证断言组件拼出来的上下文。"""
+
 from types import SimpleNamespace
 
 import pytest
@@ -36,7 +37,7 @@ def test_expect_status_failure_includes_curl():
 
 
 def test_expect_status_without_curl_does_not_crash():
-    resp = FakeResp()          # 刻意不设 curl 属性
+    resp = FakeResp()  # 刻意不设 curl 属性
 
     with pytest.raises(AssertionError) as excinfo:
         expect_status(resp, 200)

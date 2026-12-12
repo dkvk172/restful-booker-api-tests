@@ -4,6 +4,7 @@
     python scripts/stats.py
     python scripts/stats.py --total-endpoints 8 --check
 """
+
 from __future__ import annotations
 
 import argparse
@@ -29,7 +30,7 @@ def _ini_markers(config) -> set[str]:
     所以这里直接解析 ini 文件，而不是用它。
     """
     ini = config.inipath
-    if ini is None:                      # 没有 ini 文件（如纯 pyproject.toml）时兜底
+    if ini is None:  # 没有 ini 文件（如纯 pyproject.toml）时兜底
         return set()
 
     names: set[str] = set()
@@ -40,21 +41,22 @@ def _ini_markers(config) -> set[str]:
             # 找到 "markers = " 这一行，进入 markers 块
             if line.startswith("markers") and "=" in line:
                 in_block = True
-                inline = line.split("=", 1)[1].strip()   # 兼容 markers = smoke: xxx 单行写法
+                inline = line.split("=", 1)[1].strip()  # 兼容 markers = smoke: xxx 单行写法
                 if inline:
                     names.add(inline.split(":", 1)[0].strip())
             continue
 
         if not line or line.startswith("#"):
             continue
-        if raw[:1] not in (" ", "\t"):   # 不再缩进，说明 markers 块结束
+        if raw[:1] not in (" ", "\t"):  # 不再缩进，说明 markers 块结束
             break
 
-        name = line.split(":", 1)[0].strip()   # "smoke: 核心链路冒烟" → "smoke"
+        name = line.split(":", 1)[0].strip()  # "smoke: 核心链路冒烟" → "smoke"
         if name:
             names.add(name)
 
     return names
+
 
 class Collector:
     """pytest 插件：收集阶段把每条 item 的 marker/参数 id 抓下来。"""
@@ -62,7 +64,6 @@ class Collector:
     def __init__(self) -> None:
         self.items: list[dict] = []
         self.business_markers: set[str] = set()
-
 
     def pytest_collection_modifyitems(self, config, items):
         # 只统计 pytest.ini 里声明的业务 marker；内置/插件 marker 不参与
@@ -121,8 +122,15 @@ def render(items: list[dict], markers: set[str], total_endpoints: int | None) ->
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="按端点/marker 统计 pytest 用例")
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
-    parser.add_argument("--total-endpoints", type=int, default=None, help="全部端点总数，用于算覆盖率（restful-booker 是 8）")
-    parser.add_argument("--check", action="store_true", help="存在未标注用例时退出码 2，可当 CI 门禁")
+    parser.add_argument(
+        "--total-endpoints",
+        type=int,
+        default=None,
+        help="全部端点总数，用于算覆盖率（restful-booker 是 8）",
+    )
+    parser.add_argument(
+        "--check", action="store_true", help="存在未标注用例时退出码 2，可当 CI 门禁"
+    )
     args = parser.parse_args(argv)
 
     os.chdir(ROOT)  # 保证 testpaths/conftest 解析正确，脚本可从任意目录调用

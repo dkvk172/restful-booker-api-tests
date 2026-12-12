@@ -5,6 +5,7 @@ import pytest
 
 from utils.assertions import expect_status
 
+
 def _xml_root(resp):
     expect_status(resp, 200, "详情 XML")
     return ElementTree.fromstring(resp.text)
@@ -76,11 +77,11 @@ def test_detail_invalid_accept(booking_api, create_booking):
 
 @pytest.mark.contract
 @pytest.mark.endpoint("GET /booking/{id}")
-@pytest.mark.xfail(strict=True, reason="urlencoded 分支 formurlencoded 未定义，200 + 错误字符串；DEF-014")
+@pytest.mark.xfail(
+    strict=True, reason="urlencoded 分支 formurlencoded 未定义，200 + 错误字符串；DEF-014"
+)
 def test_detail_accept_urlencoded(booking_api, create_booking, booking_payload):
     resp = booking_api.get(create_booking, accept="application/x-www-form-urlencoded")
     expect_status(resp, 200, "urlencoded 响应")
     form = parse_qs(resp.text)
-    assert form.get("firstname") == [booking_payload["firstname"]], (
-        f"实际 body={resp.text[:120]}"
-    )
+    assert form.get("firstname") == [booking_payload["firstname"]], f"实际 body={resp.text[:120]}"

@@ -1,8 +1,14 @@
-import pathlib, yaml, re, os, copy
-from utils.merge import deep_merge
+import copy
+import os
+import pathlib
+import re
 from collections.abc import Mapping
 
-CONFIG_DIR = pathlib.Path(__file__).parent.parent /'config'
+import yaml
+
+from utils.merge import deep_merge
+
+CONFIG_DIR = pathlib.Path(__file__).parent.parent / "config"
 BASE_FILE = CONFIG_DIR / "settings.yaml"
 
 ENV_VAR = "BOOKER_ENV"
@@ -14,7 +20,8 @@ OVERRIDES = {
     "BOOKER_PASSWORD": ("auth", "password"),
 }
 
-def _read(path:pathlib.Path) -> dict:
+
+def _read(path: pathlib.Path) -> dict:
     try:
         with path.open(encoding="utf-8") as f:
             return yaml.safe_load(f) or {}
@@ -22,9 +29,9 @@ def _read(path:pathlib.Path) -> dict:
         raise ValueError(f"配置文件{path.name} 不是合法 YAML: {exc}") from None
 
 
-
 def available_envs() -> list[str]:
     return sorted(p.stem for p in CONFIG_DIR.glob("*.yaml") if p.stem != BASE_FILE.stem)
+
 
 def load_config(env: str = "local") -> dict:
     if not re.fullmatch(r"[a-z0-9_-]+", env):
@@ -40,6 +47,7 @@ def load_config(env: str = "local") -> dict:
 
     return merged
 
+
 def resolve_env(cli_value: str | None = None) -> tuple[str, str]:
     """解析运行环境：命令行 > 环境变量 > 默认 local。"""
     if cli_value and cli_value.strip():
@@ -50,6 +58,7 @@ def resolve_env(cli_value: str | None = None) -> tuple[str, str]:
         return from_env.lower(), ENV_VAR
 
     return DEFAULT_ENV, "default"
+
 
 def apply_env_overrides(cfg: dict, environ: Mapping[str, str] | None = None) -> dict:
     """用环境变量覆盖配置；空字符串视为“未设置”。不修改入参。"""
@@ -74,7 +83,6 @@ def apply_env_overrides(cfg: dict, environ: Mapping[str, str] | None = None) -> 
 
     merged["base_url"] = str(merged["base_url"]).rstrip("/")
     return merged
-
 
 
 def validate_config(cfg: dict) -> None:

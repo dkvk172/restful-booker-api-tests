@@ -1,4 +1,5 @@
 """dict 深合并工具：配置分层与数据工厂共用。"""
+
 from __future__ import annotations
 
 import copy

@@ -1,8 +1,8 @@
 import pytest
 
-from utils.data_loader import build_payload, get_path, load_cases, parametrize_cases
 from data.factory import build_booking
 from utils.assertions import expect_status
+from utils.data_loader import build_payload, get_path, load_cases, parametrize_cases
 
 CASES = load_cases("booking_cases")
 
@@ -23,8 +23,7 @@ def test_create_booking_negative(case, booking_api, booking_payload, cleanup):
 
     expected_status = case["expected"]["status"]
     assert resp.status_code == expected_status, (
-        f"{case['id']} 期望 {expected_status}，实际 {resp.status_code}，"
-        f"body={resp.text[:300]}"
+        f"{case['id']} 期望 {expected_status}，实际 {resp.status_code}，body={resp.text[:300]}"
     )
 
     for path, value in (case.get("expected_body") or {}).items():

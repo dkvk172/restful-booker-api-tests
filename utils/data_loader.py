@@ -68,9 +68,7 @@ def parametrize_cases(cases: list[dict]) -> list:
     for case in cases:
         marks = []
         if case.get("xfail"):
-            marks.append(
-                pytest.mark.xfail(strict=True, reason=case.get("reason", case["id"]))
-            )
+            marks.append(pytest.mark.xfail(strict=True, reason=case.get("reason", case["id"])))
         if case.get("smoke"):
             marks.append(pytest.mark.smoke)
         params.append(pytest.param(case, id=case["id"], marks=marks))

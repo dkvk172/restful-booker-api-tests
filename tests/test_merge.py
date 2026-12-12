@@ -1,5 +1,7 @@
 from __future__ import annotations
+
 import pytest
+
 from utils.merge import deep_merge
 
 

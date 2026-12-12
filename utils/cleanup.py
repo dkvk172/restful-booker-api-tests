@@ -1,5 +1,6 @@
 """测试数据清理注册表：登记 → 逆序删除 → 容错。"""
 
+
 class CleanupRegistry:
     def __init__(self, booking_api, token, log):
         self._api = booking_api
@@ -30,6 +31,8 @@ class CleanupRegistry:
                 elif resp.status_code == 403:
                     self._log.error("[cleanup] 认证失败，token 可能已失效，数据未清理")
                 else:
-                    self._log.error(f"[cleanup] {label or '-'} id={booking_id}删除失败 status={resp.status_code}")
+                    self._log.error(
+                        f"[cleanup] {label or '-'} id={booking_id}删除失败 status={resp.status_code}"
+                    )
             except Exception as exc:
                 self._log.error(f"[cleanup] {label or '-'}  id={booking_id}异常:{exc!r}")

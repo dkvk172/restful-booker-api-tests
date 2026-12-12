@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import json
 import pathlib
-from functools import lru_cache
+from functools import cache
 
 from jsonschema import Draft202012Validator
 
@@ -23,7 +23,7 @@ def _resolve_refs(node, seen=()):
     return node
 
 
-@lru_cache(maxsize=None)
+@cache
 def load_schema(name: str) -> dict:
     path = SCHEMA_DIR / f"{name}.json"
     if not path.exists():
