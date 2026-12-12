@@ -38,7 +38,8 @@ def test_login_with_empty(config, logger):
 @pytest.mark.negative
 @pytest.mark.regression
 @pytest.mark.endpoint("POST /booking")
-def test_login_no_need_auth(config, logger, booking_api,booking_payload):
+def test_login_no_need_auth(booking_api,booking_payload, cleanup):
     resp = booking_api.create(booking_payload)
-    assert resp.status_code == 200
+    expect_status(resp, 200, "无token创建预定")
+    cleanup.add_booking(resp.json()["bookingid"], "TC-BOOK-POST-011")
     assert "bookingid" in resp.json()

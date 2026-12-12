@@ -38,7 +38,7 @@ def test_list_item_contract(booking_api):
 
 @pytest.mark.endpoint("GET /booking")
 def test_list_filter_by_firstname(booking_api, make_booking):
-    a = make_booking()                       # firstname 是随机唯一值
+    a = make_booking(lastname=f"L{uuid.uuid4().hex[:8]}")            # 显式唯一，避免与seed重名
     ids = _ids(booking_api.list(firstname=a["payload"]["firstname"]))
     assert ids == [a["id"]], f"唯一 firstname 应只命中自己，实际 {ids}"
 

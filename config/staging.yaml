@@ -1,0 +1,5 @@
+# staging 暂时指向本地端口，先验证“切换链路”，不依赖真实 staging 服务
+base_url: http://localhost:3001
+timeout: 20
+auth:
+  username: admin

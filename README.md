@@ -81,6 +81,24 @@ pytest -k "TC-BOOK-LIST-008"             # 按矩阵 ID 单跑
 python scripts/stats.py --total-endpoints 8   # 生成 reports/stats.md
 ```
 
+## 多环境切换
+
+优先级：`--env` > `BOOKER_ENV` > local
+配置文件：`config/settings.yaml`（base）+ `config/<env>.yaml`（覆盖）
+
+| 变量 | 覆盖 | 用途 |
+|---|---|---|
+| `BOOKER_ENV` | 选择环境文件 | CI 里不传 `--env` 也能切 |
+| `BOOKER_BASE_URL` | base_url | CI 动态端口 |
+| `BOOKER_USERNAME` / `BOOKER_PASSWORD` | 账号密码 | 密码不进仓库 |
+| `BOOKER_TIMEOUT` | 超时秒数 | 调整等待 |
+
+```powershell
+pytest -q                                # local
+pytest -q --env=staging                  # 切环境
+$env:BOOKER_BASE_URL="http://127.0.0.1:3001"; pytest -q --env=staging
+```
+
 ## 用例覆盖
 
 | 模块     | 端点                  | 覆盖场景                                                            | 用例数 | 其中 xfail |
@@ -135,8 +153,8 @@ python scripts/stats.py --total-endpoints 8   # 生成 reports/stats.md
 - [x] 用例矩阵 60+
 - [x] JSON Schema 响应结构校验（T12）
 - [x] 统一断言 helper `expect_status / expect_keys / expect_schema`（T13）
-- [ ] 数据工厂（faker）与清理注册表（T20/T21）
-- [ ] 多环境切换（`--env`）与敏感信息环境变量化（T22）
+- [x] 数据工厂（faker）与清理注册表（T20/T21）
+- [x] 多环境切换（`--env`）与敏感信息环境变量化（T22）
 - [ ] Allure 报告 + `pytest-xdist` 并行（T24/T25）
 - [ ] GitHub Issues 缺陷单与矩阵 Issue 列（T19）
 

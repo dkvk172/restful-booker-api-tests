@@ -48,16 +48,29 @@ def assert_schema(payload, schema_name: str, hint: str = ""):
 
 def _ctx(resp) -> str:
     """把请求方法和 URL 带进失败信息，失败时不用回看日志找是哪条请求。"""
-    try:
-        return f"{resp.request.method} {resp.url}"
-    except AttributeError:
-        return ""
+    parts = []
+
+    request = getattr(resp, "request", None)
+    if request is not None:
+        url = getattr(resp, "url", None) or getattr(request, "url", "?")
+        parts.append(f"{request.method} {url}")
+
+    elapsed = getattr(resp, "elapsed_ms", None)
+    if elapsed is not None:
+        parts.append(f"{elapsed}ms")
+
+    curl = getattr(resp, "curl", None)
+    if curl:
+        parts.append(f"复现:\n{curl}")
+
+    return "\n".join(parts)
 
 
 def expect_status(resp, expected: int, hint: str = ""):
     assert resp.status_code == expected, (
-        f"{hint} 期望 {expected}，实际 {resp.status_code}；{_ctx(resp)}；"
-        f"body={resp.text[:BODY_LIMIT]}"
+        f"{hint} 期望 {expected}，实际 {resp.status_code}"
+        f"\n{_ctx(resp)}"
+        f"\nbody={resp.text[:BODY_LIMIT]}"
     )
     return resp
 
@@ -68,6 +81,10 @@ def expect_keys(payload, keys, hint: str = ""):
     return payload
 
 
-def expect_schema(payload, schema_name: str, hint: str = ""):
-    """assert_schema 的语义化别名，与任务清单里的 expect_schema 对齐。"""
-    return assert_schema(payload, schema_name, hint)
+def expect_schema(payload, schema_name: str, hint: str = "", resp=None):
+    try:
+        return assert_schema(payload, schema_name, hint)
+    except AssertionError as exc:
+        if resp is None:
+            raise
+        raise AssertionError(f"{exc}\n{_ctx(resp)}") from None

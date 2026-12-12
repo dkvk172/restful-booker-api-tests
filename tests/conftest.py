@@ -1,10 +1,67 @@
-import pytest, pathlib, yaml, requests,uuid
+import pytest, pathlib, yaml, requests,uuid, os
 
 from api.booking_api import BookingAPI
 from api.auth_api import AuthAPI
 from utils.config_loader import load_config
 from utils.logger import get_logger
 from utils.assertions import expect_status, assert_schema
+from data.factory import build_booking
+from utils.cleanup import CleanupRegistry
+from utils.config_loader import resolve_env, apply_env_overrides, validate_config, OVERRIDES
+from utils import trace
+
+
+@pytest.fixture(autouse=True)
+def _http_trace():
+    trace.reset()
+    yield
+
+@pytest.hookimpl(wrapper=True)
+def pytest_runtest_makereport(item, call):
+    report = yield
+    if report.failed:
+        text = trace.format_report()
+        if text:
+            report.sections.append((f"最近请求（{report.when}）", text))
+    return report
+
+def pytest_addoption(parser):
+    parser.addoption(
+        "--env",
+        action="store",
+        default=None,
+        metavar="ENV",
+        help="运行环境，对应 config/<ENV>.yaml；未指定时读 BOOKER_ENV，再退回 local",
+    )
+
+def pytest_configure(config):
+    env, source = resolve_env(config.getoption("--env"))
+    try:
+        cfg = apply_env_overrides(load_config(env))
+        validate_config(cfg)
+    except ValueError as exc:
+        raise pytest.UsageError(str(exc)) from exc
+
+    config.booker_env = env
+    config.booker_source = source
+    config.booker_cfg = cfg
+    config.booker_overrides =sorted(
+        name for name in (*OVERRIDES, "BOOKER_TIMEOUT") if (os.environ.get(name) or "").strip()
+    )
+
+def pytest_report_header(config):
+    cfg = getattr(config, "booker_cfg", {})
+    overrides = getattr(config, "booker_overrides", [])
+    parts = [
+        f"booker: env={getattr(config, 'booker_env', '?')}",
+        f"(source={getattr(config, 'booker_source', '?')})",
+        f"base_url={cfg.get('base_url', '?')}",
+        f"timeout={cfg.get('timeout', '?')}",
+    ]
+    if overrides:
+        parts.append(f"overrides: {', '.join(overrides)}")
+
+    return " ".join(parts)
 
 @pytest.fixture
 def xml_booking_payload():
@@ -25,32 +82,22 @@ def service_ready(config):
     assert resp.status_code == 201, f"/ping 期望 201，实际 {resp.status_code}"
 
 @pytest.fixture
-def make_booking(booking_api, token):
+def make_booking(booking_api, cleanup):
     """按需造预订，测试结束统一删除；返回 {id, payload} 便于断言。"""
-    created = []
+
     def _make(**overrides):
-        payload = {
-            "firstname": f"QA{uuid.uuid4().hex[:8]}",
-            "lastname": "Auto",
-            "totalprice": 123,
-            "depositpaid": True,
-            "bookingdates": {"checkin": "2026-07-10", "checkout": "2026-07-12"},
-            "additionalneeds": "None",
-        }
-        payload.update(overrides)
+        payload = build_booking(**overrides)
         resp = booking_api.create(payload)
         assert resp.status_code == 200, resp.text
         booking_id = resp.json()["bookingid"]
-        created.append(booking_id)
+        cleanup.add_booking(booking_id, "fixture:make_booking")
         return {"id": booking_id, "payload": payload}
 
-    yield _make
-    for booking_id in created:
-        booking_api.delete(booking_id, token)
+    return _make
 
 @pytest.fixture(scope="session")
-def config():
-    return load_config()
+def config(request):
+    return request.config.booker_cfg
 
 @pytest.fixture(scope="session")
 def logger():
@@ -68,12 +115,19 @@ def booking_api(config, logger):
     return BookingAPI(config,logger)
 
 @pytest.fixture
+def cleanup(booking_api, token, logger):
+    registry = CleanupRegistry(booking_api, token, logger)
+    yield registry
+    registry.run()
+    # teardown：无论测试成败都执行
+
+@pytest.fixture
 def booking_payload():
     path = pathlib.Path(__file__).parent.parent/"data"/"booking.yaml"
     return yaml.safe_load(path.read_text(encoding="utf-8"))
 
 @pytest.fixture
-def create_booking(booking_api, booking_payload, token):
-    booking_id = booking_api.create(booking_payload, token).json()['bookingid']
-    yield booking_id
-    booking_api.delete(booking_id, token)
+def create_booking(booking_api, booking_payload, cleanup):
+    booking_id = booking_api.create(booking_payload).json()['bookingid']
+    cleanup.add_booking(booking_id, "fixture:create_booking")
+    return booking_id
