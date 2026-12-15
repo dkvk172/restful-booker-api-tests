@@ -82,6 +82,7 @@ class Collector:
                     ),
                     "endpoint": ep.args[0] if ep and ep.args else UNLABELED,
                     "xfail": item.get_closest_marker("xfail") is not None,
+                    "unit": item.get_closest_marker("unit") is not None,
                     "param_id": callspec.id if callspec else None,
                 }
             )
@@ -115,7 +116,8 @@ def render(items: list[dict], markers: set[str], total_endpoints: int | None) ->
         lines.append(f"| {name} | {n} |")
 
     if unlabeled:
-        lines += ["", f"> ⚠️ {unlabeled} 条用例未标注 `@pytest.mark.endpoint`"]
+        unit_unlabeled = sum(1 for i in items if i["endpoint"] == UNLABELED and i["unit"])
+        lines += ["", f"> ⚠ {unlabeled} 条未标注endpoint(其中 {unit_unlabeled}条为单元测试)"]
     return "\n".join(lines)
 
 
@@ -150,8 +152,9 @@ def main(argv: list[str] | None = None) -> int:
     print(text)
     print(f"\n已写入 {args.out}")
 
-    if args.check and any(i["endpoint"] == UNLABELED for i in collector.items):
-        print("检查失败：存在缺少 endpoint 标注的用例", file=sys.stderr)
+    bad = [i for i in collector.items if i["endpoint"] == UNLABELED and not i["unit"]]
+    if args.check and bad:
+        print(f"检查失败：{len(bad)}条非单测用例缺少 endpoint 标注", file=sys.stderr)
         return 2
     return 0
 

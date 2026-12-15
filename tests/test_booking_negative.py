@@ -32,10 +32,13 @@ def test_create_booking_negative(case, booking_api, booking_payload, cleanup):
         )
 
 
+@pytest.mark.negative
+@pytest.mark.regression
+@pytest.mark.endpoint("POST /booking")
+@pytest.mark.xfail(strict=True, reason="null 被当成存在、校验后返回 500；应 400，DEF-001")
 def test_create_with_null_totalprice(booking_api, cleanup):
     payload = build_booking(validate=False, totalprice=None)
     resp = booking_api.create(payload)
     if resp.status_code == 200:
         cleanup.add_booking(resp.json()["bookingid"], "POST-022-null-totalprice")
-    expect_status(resp, 500, "totalprice=null")
-    assert resp.text.strip() == "Internal Server Error"
+    expect_status(resp, 400, "totalprice=null")

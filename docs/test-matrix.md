@@ -91,6 +91,7 @@
 | TC-BOOK-POST-020   | POST /booking       | 边界 | firstname 前后空格被 trim              | " Jim "                                                        | 200 + 响应 "Jim"                    | P2     | ✅       | tests/test_booking_negative.py                                    |                                                               |
 | TC-BOOK-POST-021   | POST /booking       | 边界 | totalprice 非数字 "abc"                | "abc"                                                          | 400                                 | P1     | 🐞 xfail | tests/test_booking_negative.py                                    | 实测 200/null DEF-010                                         |
 | TC-BOOK-POST-022   | POST /booking       | 逆向 | firstname 空串                         | ""                                                             | 500（应然 400）                     | P1     | 🐞 xfail | tests/test_booking_negative.py                                    |                                                               |
+| TC-BOOK-POST-023   | POST /booking       | 逆向 | totalprice 为 null                     | totalprice 为 null                                             | 400                                 | P1     | 🐞 xfail | tests/test_booking_negative.py::test_create_with_null_totalprice  | 实测 500 → DEF-001                                            |
 | TC-BOOK-PUT-001    | PUT /booking/:id    | 正向 | 更新信息                               | data/booking.yaml + 改firstname=Updated                        | 200 + firstname                     | P0     | ✅       | tests/test_booking.py::test_update_booking                        |                                                               |
 | TC-BOOK-PUT-002    | PUT /booking/:id    | 逆向 | 缺字段                                 | 只传 firstname（缺其余 5 个必填）                              | 400                                 | P1     | ⬜       |                                                                   |                                                               |
 | TC-BOOK-PUT-003    | PUT /booking/:id    | 权限 | 无 token 更新                          | 无 Cookie                                                      | 403                                 | P0     | ✅       | tests/test_booking.py::test_update_booking_no_auth                |                                                               |
@@ -129,12 +130,12 @@
 | POST /auth          | 1  | 3  | 0  | 0 | 2  | 6     | 4        | 0          |
 | GET /booking        | 7  | 2  | 2  | 0 | 3  | 14    | 14       | 3          |
 | GET /booking/:id    | 1  | 2  | 2  | 0 | 3  | 8     | 10       | 2          |
-| POST /booking       | 3  | 8  | 7  | 1 | 3  | 22    | 16       | 11         |
+| POST /booking       | 3  | 8  | 7  | 1 | 3  | 22    | 17       | 12         |
 | PUT /booking/:id    | 2  | 2  | 1  | 5 | 1  | 11    | 3        | 1          |
 | PATCH /booking/:id  | 2  | 2  | 2  | 1 | 4  | 11    | 10       | 6          |
 | DELETE /booking/:id | 1  | 1  | 1  | 1 | 0  | 4     | 2        | 0          |
 | 全链路              | 1  | 0  | 0  | 0 | 0  | 1     | 0        | 0          |
-| 合计                | 19 | 20 | 15 | 8 | 16 | 78    | 60       | 23         |
+| 合计                | 19 | 20 | 15 | 8 | 16 | 78    | 61       | 24         |
 
 
 ## 5. 缺陷台账
