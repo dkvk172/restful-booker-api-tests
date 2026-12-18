@@ -5,22 +5,28 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  schedule:
+    - cron: "0 15 * * *"  # UTC 15:00 = 北京时间23:00
 
 permissions:
   contents: read
+  pages: write
+  id-token: write
 
 concurrency:
   group: api-${{ github.ref}}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   api:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     env:
       SERVICE_SHA: 00461155995c8636866bf51dc444f63033da44fb   # 与本机 git rev-parse HEAD 一致
     steps:
       - uses: actions/checkout@v4
+
+
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -29,6 +35,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with: { node-version: "22" }
+
       - name: Start restful-booker (pinned)
         run: |
           SERVICE_DIR="$RUNNER_TEMP/restful-booker"
@@ -52,9 +59,9 @@ jobs:
       - name: Run tests
         run: |
           mkdir -p reports
-          pytest -q
+          pytest -q --alluredir=reports/allure-raw
 
-      - name: Upload report
+      - name: Upload test artifacts
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -62,3 +69,44 @@ jobs:
           path: reports/
           if-no-files-found: warn
           retention-days: 14
+
+      - uses: actions/setup-hava@v4
+        if: github.event_name != 'pull_request'
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install Allure CLI
+        if: github.event_name != 'pull_request'
+        run: npm install -g allure-commandline@2.46.2
+
+      - name: Generate Allure report
+        if: github.event_name != 'pull_request'
+        run: allure generate reports/allure-raw -o allure-report --clean
+
+      - name: Setup Pages
+        if: github.event_name != 'pull_request'
+        uses: action/configure-pages@v5
+
+      - name: Upload Pages artifact
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: allure-report
+
+  deploy:
+    needs: api
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: action/deploy-pages@v4
+
