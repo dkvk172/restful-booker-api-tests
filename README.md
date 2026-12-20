@@ -2,9 +2,9 @@
 
 [![api-tests](https://github.com/dkvk172/restful-booker-api-tests/actions/workflows/api-tests.yml/badge.svg)](https://github.com/dkvk172/restful-booker-api-tests/actions/workflows/api-tests.yml)
 
-基于 **pytest + requests** 的接口自动化测试框架，对 [restful-booker](https://github.com/mwinteringham/restful-booker) 的 8 个接口做功能、异常、鉴权、内容协商与缺陷验证。当前 **61 条接口用例 + 35条单元测试（共96条）/ 8 个端点**，其中 **24 条 `strict xfail`** 用于固化 15 个服务端已知缺陷；GitHub Actions 每次 push 自动拉起被测服务并运行全部用例。
+基于 **pytest + requests** 的接口自动化测试框架，对 [restful-booker](https://github.com/mwinteringham/restful-booker) 的 8 个接口做功能、异常、鉴权、内容协商与缺陷验证。当前 **61 条接口用例 + 35条单元测试（共96条）/ 8 个端点**，其中 **24 条 `strict xfail`** 用于固化 16 个服务端已知缺陷；GitHub Actions 每次 push 自动拉起被测服务并运行全部用例。
 
-详细的用例设计见 [`docs/test-matrix.md`](docs/test-matrix.md)（78 行用例矩阵、缺陷台账 DEF-001~015）。
+详细的用例设计见 [`docs/test-matrix.md`](docs/test-matrix.md)（78 行用例矩阵、缺陷台账 DEF-001~016）。
 
 ## 项目亮点
 
@@ -70,7 +70,7 @@ pip install -r requirements.txt
 pytest
 ```
 
-预期结果：`73 passed, 23 xfailed`；HTML 报告生成在 `reports/report.html`。
+预期结果：`72 passed, 24 xfailed`；HTML 报告生成在 `reports/report.html`。
 
 常用命令：
 
@@ -113,7 +113,7 @@ $env:BOOKER_BASE_URL="http://127.0.0.1:3001"; pytest -q --env=staging
 | 删除     | `DELETE /booking/:id` | 删除成功、无 token 403                                              | 2      | 0          |
 | **合计** | 8 个端点              | 正向 / 逆向 / 边界 / 权限 / 契约                                    | **61** | **24**     |
 
-> `pytest -q` 的 `37 passed` 来自正向与已确认行为；24 条 xfailed 全部对应真实缺陷，不是“跑不过就 xfail”。
+> `pytest -q` 的 `72 passed` 来自正向与已确认行为；24 条 xfailed 全部对应真实缺陷，不是“跑不过就 xfail”。
 
 ## 已知缺陷（节选）
 
@@ -126,7 +126,7 @@ $env:BOOKER_BASE_URL="http://127.0.0.1:3001"; pytest -q --env=staging
 | DEF-013 | PATCH-011 | 406 且不落库 | **500 但数据已修改** |
 | DEF-014 | PATCH-010 | 200 + 表单串 | 200 + `formurlencoded is not a function` |
 
-完整 15 条见 [`docs/test-matrix.md`](docs/test-matrix.md) §5；每条均有 `strict xfail` 用例作为证据。
+完整 16 条见 [`docs/test-matrix.md`](docs/test-matrix.md) §5；每条均有 `strict xfail` 用例作为证据。
 
 ## CI 说明
 
@@ -135,7 +135,7 @@ $env:BOOKER_BASE_URL="http://127.0.0.1:3001"; pytest -q --env=staging
 - 证据：Actions 日志出现 `restful-booker up @ 0046115…`；Artifacts 下载 `report`（`report.html`）
 - 失败排查：先在本地用同样的 SHA 起服务复跑，再看 run 里哪个 step 变红
 
-> xfail 不影响退出码，因此 23 条已知缺陷用例不会让 CI 变红；缺陷修复后 strict 模式会转为 XPASS 并让 CI 失败，提醒更新用例。
+> xfail 不影响退出码，因此 24 条已知缺陷用例不会让 CI 变红；缺陷修复后 strict 模式会转为 XPASS 并让 CI 失败，提醒更新用例。
 > 
 ## 设计说明
 
@@ -156,7 +156,7 @@ $env:BOOKER_BASE_URL="http://127.0.0.1:3001"; pytest -q --env=staging
 - [x] 数据工厂（faker）与清理注册表（T20/T21）
 - [x] 多环境切换（`--env`）与敏感信息环境变量化（T22）
 - [x] Allure 报告 + `pytest-xdist` 并行（T24/T25）
-- [ ] GitHub Issues 缺陷单与矩阵 Issue 列（T19）
+- [x] GitHub Issues 缺陷单与矩阵 Issue 列
 
 ## 已知限制
 
