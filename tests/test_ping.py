@@ -1,6 +1,7 @@
 import pytest
 
 from api.ping_api import PingAPI
+from utils.assertions import expect_status
 
 
 @pytest.mark.smoke
@@ -8,4 +9,4 @@ from api.ping_api import PingAPI
 @pytest.mark.endpoint("GET /ping")
 def test_ping(config, logger):
     resp = PingAPI(config, logger).ping()
-    assert resp.status_code == 201
+    expect_status(resp, 201, "ping")

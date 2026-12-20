@@ -30,7 +30,10 @@ class BookingAPI(BaseAPI):
         return self._request("DELETE", f"/booking/{booking_id}", token=token)
 
     def patch(self, booking_id, payload, token=None, accept="application/json"):
-        headers = {"Accept": accept}
-        if token:
-            headers["Cookie"] = f"token={token}"
-        return self._request("PATCH", f"/booking/{booking_id}", json=payload, headers=headers)
+        return self._request(
+            "PATCH",
+            f"/booking/{booking_id}",
+            json=payload,
+            token=token,
+            headers={"Accept": accept},
+        )
