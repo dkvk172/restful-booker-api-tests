@@ -49,7 +49,7 @@ def test_detail_suffix_id_parsed_as_int(booking_api, create_booking, booking_pay
 @pytest.mark.endpoint("GET /booking/{id}")
 def test_detail_accept_xml_body(booking_api, create_booking, booking_payload):
     resp = booking_api.get(create_booking, accept="application/xml")
-    assert resp.status_code == 200
+    expect_status(resp, 200, "xml body合法")
     root = _xml_root(resp)
     assert root.tag == "booking"
     assert root.findtext("firstname") == booking_payload["firstname"]

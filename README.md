@@ -1,10 +1,11 @@
 # restful-booker 接口自动化测试框架
 
 [![api-tests](https://github.com/dkvk172/restful-booker-api-tests/actions/workflows/api-tests.yml/badge.svg)](https://github.com/dkvk172/restful-booker-api-tests/actions/workflows/api-tests.yml)
+[![quality-gate](https://github.com/dkvk172/restful-booker-api-tests/actions/workflows/quality-gate.yml/badge.svg)](https://github.com/dkvk172/restful-booker-api-tests/actions/workflows/quality-gate.yml)
 
-基于 **pytest + requests** 的接口自动化测试框架，对 [restful-booker](https://github.com/mwinteringham/restful-booker) 的 8 个接口做功能、异常、鉴权、内容协商与缺陷验证。当前 **61 条接口用例 + 35条单元测试（共96条）/ 8 个端点**，其中 **24 条 `strict xfail`** 用于固化 15 个服务端已知缺陷；GitHub Actions 每次 push 自动拉起被测服务并运行全部用例。
+基于 **pytest + requests** 的接口自动化测试框架，对 [restful-booker](https://github.com/mwinteringham/restful-booker) 的 8 个接口做功能、异常、鉴权、内容协商与缺陷验证。当前 **61 条接口用例 + 35条单元测试（共96条）/ 8 个端点**，其中 **24 条 `strict xfail`** 用于固化 16 个服务端已知缺陷；GitHub Actions 每次 push 自动拉起被测服务并运行全部用例。
 
-详细的用例设计见 [`docs/test-matrix.md`](docs/test-matrix.md)（78 行用例矩阵、缺陷台账 DEF-001~015）。
+详细的用例设计见 [`docs/test-matrix.md`](docs/test-matrix.md)（80 行用例矩阵、缺陷台账 DEF-001~016）。
 
 ## 项目亮点
 
@@ -42,7 +43,7 @@ Python 3.12+ · pytest · requests · PyYAML · pytest-html · GitHub Actions ·
 ├── scripts/                # stats.py（按端点/marker 统计用例）
 ├── tests/                  # 用例 + conftest.py（token / make_booking / 清理）
 ├── utils/                  # 配置加载、日志、数据加载与参数化
-├── .github/workflows/      # api-tests.yml（CI）
+├── .github/workflows/      # api-tests.yml、quality-gate.yml与PR模板
 ├── pytest.ini              # 用例路径、marker、HTML 报告
 └── requirements.txt
 ```
@@ -70,7 +71,7 @@ pip install -r requirements.txt
 pytest
 ```
 
-预期结果：`73 passed, 23 xfailed`；HTML 报告生成在 `reports/report.html`。
+预期结果：`72 passed, 24 xfailed`；HTML 报告生成在 `reports/report.html`。
 
 常用命令：
 
@@ -101,42 +102,53 @@ $env:BOOKER_BASE_URL="http://127.0.0.1:3001"; pytest -q --env=staging
 
 ## 用例覆盖
 
-| 模块     | 端点                  | 覆盖场景                                                            | 用例数 | 其中 xfail |
-|----------|-----------------------|---------------------------------------------------------------------|--------|------------|
-| 健康检查 | `GET /ping`           | 服务存活（201）                                                     | 1      | 0          |
-| 认证     | `POST /auth`          | 正确凭据、错误用户名、错误密码、空值                                | 4      | 0          |
-| 预订列表 | `GET /booking`        | 无过滤、firstname/lastname/日期过滤、组合、边界、非法参数、Accept   | 14     | 3          |
-| 预订详情 | `GET /booking/:id`    | 正确获取                                                            | 10     | 2          |
-| 创建     | `POST /booking`       | 最小必填、6 个必填字段缺失、类型/日期/字符串边界、trim              | 17     | 12         |
-| 更新     | `PUT /booking/:id`    | 全量更新、无 token 403、checkin 晚于 checkout                       | 3      | 1          |
-| 部分更新 | `PATCH /booking/:id`  | 多字段/单字段、类型错误、无 token、不存在 id、Accept 四态、落库校验 | 10     | 6          |
-| 删除     | `DELETE /booking/:id` | 删除成功、无 token 403                                              | 2      | 0          |
-| **合计** | 8 个端点              | 正向 / 逆向 / 边界 / 权限 / 契约                                    | **61** | **24**     |
+| 模块     | 端点                   | 覆盖场景                                                            | 用例数 | 其中 xfail |
+|----------|------------------------|---------------------------------------------------------------------|--------|------------|
+| 健康检查 | `GET /ping`            | 服务存活（201）                                                     | 1      | 0          |
+| 认证     | `POST /auth`           | 正确凭据、错误用户名、错误密码、空值                                | 4      | 0          |
+| 预订列表 | `GET /booking`         | 无过滤、firstname/lastname/日期过滤、组合、边界、非法参数、Accept   | 14     | 3          |
+| 预订详情 | `GET /booking/{id}`    | 正确获取                                                            | 10     | 2          |
+| 创建     | `POST /booking`        | 最小必填、6 个必填字段缺失、类型/日期/字符串边界、trim              | 17     | 12         |
+| 更新     | `PUT /booking/{id}`    | 全量更新、无 token 403、checkin 晚于 checkout                       | 3      | 1          |
+| 部分更新 | `PATCH /booking/{id}`  | 多字段/单字段、类型错误、无 token、不存在 id、Accept 四态、落库校验 | 10     | 6          |
+| 删除     | `DELETE /booking/{id}` | 删除成功、无 token 403                                              | 2      | 0          |
+| **合计** | 8 个端点               | 正向 / 逆向 / 边界 / 权限 / 契约                                    | **61** | **24**     |
 
-> `pytest -q` 的 `37 passed` 来自正向与已确认行为；24 条 xfailed 全部对应真实缺陷，不是“跑不过就 xfail”。
+> 完整运行结果：接口用例 37 passed + 单元测试 35 passed = 72 passed；
+> 24 条 xfailed 全部对应真实缺陷，不是“跑不过就 xfail”。
+> 上表按 pytest 节点统计（61 个接口节点）；矩阵 §4 按条目统计为 80 条、自动化 60 条。
+> 差异来自 TC-BOOK-GET-008（id=0/-1）参数化为 2 个节点。
 
 ## 已知缺陷（节选）
 
-| 缺陷 | 用例 | 期望 | 实际 |
-|---|---|---|---|
-| DEF-001 | POST-002~007 | 400 | **500**（缺必填） |
-| DEF-002 | POST-008 / PUT-008 | 400 | 200，checkin 变 `0NaN-aN-aN` |
-| DEF-008 | LIST-011 | 等值 checkin 应包含 | 不包含（`$gt` + 字符串比较） |
-| DEF-010 | POST-017 / 021 | 400 | 200，`parseInt` 静默转换 |
-| DEF-013 | PATCH-011 | 406 且不落库 | **500 但数据已修改** |
-| DEF-014 | PATCH-010 | 200 + 表单串 | 200 + `formurlencoded is not a function` |
+| 缺陷    | 用例               | 期望                | 实际                                     |
+|---------|--------------------|---------------------|------------------------------------------|
+| DEF-001 | POST-002~007       | 400                 | **500**（缺必填）                        |
+| DEF-002 | POST-008 / PUT-008 | 400                 | 200，checkin 变 `0NaN-aN-aN`             |
+| DEF-008 | LIST-011           | 等值 checkin 应包含 | 不包含（`$gt` + 字符串比较）             |
+| DEF-010 | POST-017 / 021     | 400                 | 200，`parseInt` 静默转换                 |
+| DEF-013 | PATCH-011          | 406 且不落库        | **500 但数据已修改**                     |
+| DEF-014 | PATCH-010          | 200 + 表单串        | 200 + `formurlencoded is not a function` |
 
-完整 15 条见 [`docs/test-matrix.md`](docs/test-matrix.md) §5；每条均有 `strict xfail` 用例作为证据。
+完整 16 条见 [`docs/test-matrix.md`](docs/test-matrix.md) §5；每条均有 `strict xfail` 用例作为证据。
+
+
+## 已知限制
+
+- 被测服务为第三方练习项目，缺陷只能用 `strict xfail` 固化，不能直接修复
+- 矩阵 80 条中仍有 20 条未自动化/待实测
+- CI 运行环境为 Python 3.12，本地开发使用 3.13
+
 
 ## CI 说明
 
-- 触发：`push` / `pull_request`
-- 步骤：checkout → Python 3.12 / Node 22 → 拉取固定版本服务 → `npm ci` → 健康检查 → 安装依赖 → `pytest` → 上传报告
-- 证据：Actions 日志出现 `restful-booker up @ 0046115…`；Artifacts 下载 `report`（`report.html`）
+- 触发：`push main` / `pull_request` / `workflow_dispatch` / `schedule`
+- `api-tests`：固定版本 SUT → `npm ci` → `/ping` 就绪检查 → `pytest`（HTML + Allure raw）→ 上传 `api-report-<attempt>`；非 PR 时生成 Allure 并通过 GitHub Pages 发布
+- `quality-gate`：`ruff check .`、`ruff format --check .`、`mypy api utils`、`scripts/stats.py --check`（PR 必需检查）
+- 证据：Actions 日志出现 `restful-booker up @ 0046115…`；Artifacts 下载 `api-report-<attempt>`；Allure 报告：<https://dkvk172.github.io/restful-booker-api-tests/>
 - 失败排查：先在本地用同样的 SHA 起服务复跑，再看 run 里哪个 step 变红
 
-> xfail 不影响退出码，因此 23 条已知缺陷用例不会让 CI 变红；缺陷修复后 strict 模式会转为 XPASS 并让 CI 失败，提醒更新用例。
-> 
+
 ## 设计说明
 
 - **为什么分层**：接口路径、请求参数、断言的变化频率不同；`BaseAPI` 改一处，业务层不用动。
@@ -151,20 +163,16 @@ $env:BOOKER_BASE_URL="http://127.0.0.1:3001"; pytest -q --env=staging
 - [x] 缺陷 strict xfail 固化
 - [x] 统计脚本 `scripts/stats.py`（按端点 / marker）
 - [x] 用例矩阵 60+
-- [x] JSON Schema 响应结构校验（T12）
-- [x] 统一断言 helper `expect_status / expect_keys / expect_schema`（T13）
-- [x] 数据工厂（faker）与清理注册表（T20/T21）
-- [x] 多环境切换（`--env`）与敏感信息环境变量化（T22）
-- [x] Allure 报告 + `pytest-xdist` 并行（T24/T25）
-- [ ] GitHub Issues 缺陷单与矩阵 Issue 列（T19）
+- [x] JSON Schema 响应结构校验
+- [x] 统一断言 helper `expect_status / expect_keys / expect_schema`
+- [x] 数据工厂（faker）与清理注册表
+- [x] 多环境切换（`--env`）与敏感信息环境变量化
+- [x] Allure 报告 + `pytest-xdist` 并行
+- [x] GitHub Issues 缺陷单与矩阵 Issue 列
 
-## 已知限制
-
-- 契约测试目前只覆盖状态码 / Content-Type / 列表项结构，未做响应体 JSON Schema 校验
-- 详情端点（`GET /booking/:id`）与 PUT/DELETE 的权限矩阵尚未补齐，端点覆盖 8/8 但深度不均
-- 被测服务为第三方练习项目，缺陷只能以 xfail 固化，不能直接修复
 
 ## 报告与质量门禁
+
 pytest -q --alluredir=reports/allure-raw --clean-alluredir
 allure generate reports/allure-raw -o reports/allure --clean
 

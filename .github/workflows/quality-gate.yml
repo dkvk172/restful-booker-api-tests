@@ -45,3 +45,8 @@ jobs:
 
       - name: Endpoint label check
         run: python scripts/stats.py --total-endpoints 8 --check
+
+      - name: Unit tests
+        run: |
+          mkdir -p reports
+          pytest -q -m unit

@@ -41,12 +41,12 @@ def test_json_body_keeps_double_quotes():
     """JSON body 里的双引号不能被二次转义成\\"。"""
     cmd = build_curl("POST", "http://x", body={"firstname": "jim"})
     assert "firstname" in cmd
+    assert "jim" in cmd
 
 
 def test_single_quote_escaped_for_shell():
     """body 含单引号时必须转义，否则shell引号被截断。"""
     cmd = build_curl("POST", "http://x", body='{"n": "O\'Brien"}')
-    print(build_curl("POST", "http://x", body="O'Brien"))
     assert "'\\''" in cmd
 
 

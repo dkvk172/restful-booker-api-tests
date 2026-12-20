@@ -88,9 +88,9 @@ def xml_booking_payload():
     return path.read_text(encoding="utf-8")
 
 
-@pytest.fixture(scope="session", autouse=True)
-def service_ready(config):
-    url = f"{config['base_url']}/ping"
+@pytest.fixture(scope="session")
+def service_ready(request):
+    url = f"{request.config.booker_cfg['base_url']}/ping"
     try:
         resp = requests.get(url, timeout=3)
     except requests.RequestException:
@@ -118,7 +118,7 @@ def make_booking(booking_api, cleanup):
 
 
 @pytest.fixture(scope="session")
-def config(request):
+def config(request, service_ready):
     return request.config.booker_cfg
 
 
@@ -156,7 +156,9 @@ def booking_payload():
 
 @pytest.fixture
 def create_booking(booking_api, booking_payload, cleanup):
-    booking_id = booking_api.create(booking_payload).json()["bookingid"]
+    resp = booking_api.create(booking_payload)
+    expect_status(resp, 200, "fixture: create_booking")
+    booking_id = resp.json()["bookingid"]
     cleanup.add_booking(booking_id, "fixture:create_booking")
     return booking_id
 
